@@ -1,0 +1,549 @@
+/* ============================================
+   Клан DART — Чилзона
+   Ігровий лаунчер / меню
+   ============================================ */
+
+/* ---------- Змінні (жовта тема за замовчуванням) ---------- */
+:root {
+    --accent: #ffd700;
+    --accent-dark: #b8860b;
+    --bg-dark: #0a0a0a;
+    --surface: rgba(20, 20, 20, 0.85);
+    --surface-2: rgba(35, 35, 35, 0.9);
+    --border: rgba(255, 215, 0, 0.35);
+    --text: #ffffff;
+    --text-muted: #b0b0b0;
+    --glass: rgba(255, 255, 255, 0.06);
+    --glow: 0 0 20px rgba(255, 215, 0, 0.35);
+
+    --sakura-bg: linear-gradient(180deg, #fff0f5 0%, #ffe4e1 45%, #f8e1e1 100%);
+    --sunset-bg: linear-gradient(180deg, #2d1b15 0%, #6b2a00 40%, #d95a1a 100%);
+
+    --radius: 14px;
+    --transition: 0.3s ease;
+    --font: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Presets через JS */
+[data-theme="basalt"] { --accent:#2f2f2f; --accent-dark:#1a1a1a; --border:rgba(47,47,47,0.5); }
+[data-theme="purple"] { --accent:#8b5cf6; --accent-dark:#5b21b6; --border:rgba(139,92,246,0.45); }
+[data-theme="orange"] { --accent:#ff7a00; --accent-dark:#c25a00; --border:rgba(255,122,0,0.45); }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+    height: 100%;
+    font-family: var(--font);
+    background: var(--bg-dark);
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+/* ---------- Фон ---------- */
+.bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-size: cover;
+    background-position: center;
+    transition: background 0.6s ease;
+}
+.bg.sakura { background: var(--sakura-bg); }
+.bg.sunset { background: var(--sunset-bg); }
+
+/* ---------- Шапка ---------- */
+.launcher-header {
+    text-align: center;
+    padding: 30px 20px 10px;
+}
+.header-inner { max-width: 900px; margin: 0 auto; }
+.logo-slot {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 12px;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.logo-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.logo-placeholder {
+    display: none;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 8px;
+    line-height: 1.2;
+}
+.header-titles h1 {
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    text-shadow: var(--glow);
+}
+.header-titles h2 {
+    font-size: clamp(1rem, 3vw, 1.25rem);
+    color: var(--text);
+    font-weight: 500;
+}
+
+/* ---------- Центральне вікно ---------- */
+.launcher-window {
+    max-width: 900px;
+    margin: 16px auto 24px;
+    padding: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--glow), 0 24px 48px rgba(0,0,0,0.6);
+    backdrop-filter: blur(12px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.window-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,0.3);
+}
+
+.theme-chip {
+    background: var(--border);
+    color: var(--text-inverse, #000);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.icon-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all var(--transition);
+}
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--glass); }
+
+.clock-date {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 1.1rem;
+    text-align: right;
+    min-width: 150px;
+}
+
+/* ---------- Календар ---------- */
+.calendar-wrap {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,0.2);
+}
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+.cal-nav {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.cal-nav:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+.cal-month { font-weight: 700; color: var(--accent); font-size: 1.1rem; }
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+}
+.calendar .day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background var(--transition);
+}
+.calendar .day.header { font-weight: 700; color: var(--text); cursor: default; }
+.calendar .day:hover:not(.header):not(.empty) { background: var(--glass); }
+.calendar .day.today { background: var(--accent); color: #000; font-weight: 700; }
+.calendar .day.empty { visibility: hidden; }
+
+/* ---------- Картки ---------- */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    padding: 22px 20px 26px;
+}
+.card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 16px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform var(--transition), border var(--transition), box-shadow var(--transition);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+}
+.card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+}
+.card::before {
+    content: attr(data-i18n);
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.5;
+}
+.card h3 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0;
+    z-index: 2;
+    position: relative;
+}
+.card p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0;
+    z-index: 2;
+    position: relative;
+}
+
+/* ---------- Модальні вікна ---------- */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.modal.open { display: flex; opacity: 1; }
+
+.modal-content {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    width: min(700px, 92vw);
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: var(--glow), 0 24px 60px rgba(0,0,0,0.7);
+    animation: modalIn var(--transition) ease;
+}
+@keyframes modalIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,0.2);
+}
+.modal-header h3 { margin: 0; color: var(--accent); font-size: 1.25rem; }
+.modal-close {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.6rem;
+    cursor: pointer;
+    line-height: 1;
+}
+.modal-close:hover { color: var(--accent); }
+
+/* Таблиця учасників */
+.table-wrap { padding: 16px 20px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--surface-2); color: var(--text); font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.5px; }
+tr:last-child td { border-bottom: none; }
+tr:hover { background: var(--glass); }
+
+.cell-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    padding: 2px 4px;
+}
+.cell-input:focus { outline: 1px solid var(--accent); border-radius: 4px; }
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: transform var(--transition), filter var(--transition);
+}
+.btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.btn.btn-sm { padding: 6px 12px; font-size: 0.85rem; }
+
+.members-toolbar { display: flex; gap: 10px; padding: 12px 20px; flex-wrap: wrap; justify-content: center; }
+.note { padding: 10px 20px; font-size: 0.8rem; color: var(--text-muted); text-align: center; border-top: 1px solid var(--border); }
+
+/* Правила: таби */
+.rules-tabs { display: flex; gap: 6px; padding: 12px 20px; border-bottom: 1px solid var(--border); }
+.tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all var(--transition);
+}
+.tab-btn:hover { color: var(--accent); }
+.tab-btn.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+
+.tab-content { display: none; padding: 16px 20px; animation: fadeIn var(--transition); }
+.tab-content.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.rule-block {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    transition: border var(--transition);
+}
+.rule-block:hover { border-color: var(--accent); }
+.rule-block h4 {
+    margin: 0 0 6px;
+    color: var(--accent);
+    font-size: 1rem;
+}
+.rule-block p { margin: 0; color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
+
+.rule-note {
+    margin-top: 16px;
+    background: var(--surface-2);
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 0 10px 10px 0;
+}
+.rule-note p { margin: 0 0 8px; font-size: 0.9rem; color: var(--text-muted); }
+.rule-note p:last-child { margin: 0; }
+.terms-link { color: var(--accent); }
+
+/* Chill зона */
+.chill-desc { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-bottom: 20px; line-height: 1.6; }
+.chill-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.feature {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+}
+.feature h4 { color: var(--accent); margin-bottom: 8px; font-size: 0.95rem; }
+.feature p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+
+.chill-links h4 { margin: 0 0 12px; color: var(--accent); font-size: 0.95rem; }
+.link-card {
+    display: block;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    text-align: center;
+    font-size: 0.9rem;
+    transition: all var(--transition);
+}
+.link-card:hover { border-color: var(--accent); background: var(--glass); }
+
+/* Правила клану */
+.clan-rules-list { padding: 16px 20px 16px 24px; color: var(--text-muted); font-size: 0.95rem; line-height: 1.7; }
+.clan-rules-list li { margin-bottom: 10px; }
+.clan-rules-list li strong { color: var(--accent); }
+
+/* Панель налаштувань */
+.settings-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    background: rgba(0,0,0,0.65);
+    display: none;
+    flex-direction: column;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.settings-panel.open { display: flex; opacity: 1; }
+.settings-wrapper {
+    margin: auto auto auto 0;
+    width: min(430px, 92vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    box-shadow: var(--shadow, var(--glow));
+    display: flex;
+    flex-direction: column;
+}
+.settings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+}
+.settings-header h3 { margin: 0; color: var(--accent); font-size: 1.2rem; }
+.close-settings {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+.close-settings:hover { border-color: var(--accent); color: var(--accent); }
+
+.settings-body { padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+.settings-group { display: flex; flex-direction: column; gap: 8px; }
+.settings-group label { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+
+.presets { display: flex; gap: 8px; flex-wrap: wrap; }
+.preset {
+    flex: 1 1 calc(50% - 6px);
+    min-width: 120px;
+    padding: 10px 12px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all var(--transition);
+}
+.preset:hover { border-color: var(--p, var(--accent)); }
+.preset.active {
+    border-color: var(--p, var(--accent));
+    background: rgba(255,215,0,0.15);
+    color: var(--text-inverse, #000);
+}
+
+input[type="color"] { width: 100%; height: 34px; border: none; border-radius: 6px; cursor: pointer; background: none; }
+
+.bg-options { display: flex; gap: 8px; }
+.bg-opt {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all var(--transition);
+}
+.bg-opt:hover { border-color: var(--accent); color: var(--text); }
+.bg-opt.active { border-color: var(--accent); color: var(--accent); background: rgba(255,215,0,0.1); }
+
+.lang-toggle { display: flex; gap: 8px; }
+.lang-btn {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all var(--transition);
+}
+.lang-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(255,215,0,0.1); }
+
+/* Статус-бар */
+.status-bar {
+    background: rgba(10,10,10,0.9);
+    border-top: 1px solid var(--border);
+    padding: 12px 20px;
+    backdrop-filter: blur(8px);
+}
+.status-inner { max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.status-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.status-actions .status-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all var(--transition);
+}
+.status-actions .status-btn:hover { border-color: var(--accent); color: var(--accent); }
+.status-indicators { display: flex; gap: 16px; font-size: 0.85rem; color: var(--text-muted); }
+.status-indicators .indicator { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* Адаптив */
+@media (max-width: 768px) {
+    .cards-grid { grid-template-columns: 1fr; }
+    .window-top { flex-direction: column; gap: 12px; align-items: flex-start; }
+    .clock-date { min-width: auto; text-align: left; }
+    .calendar { gap: 2px; }
+    .calendar .day { font-size: 0.75rem; }
+    .settings-wrapper { width: 94vw; margin-right: 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .header-titles h1 { font-size: 1.5rem; }
+}

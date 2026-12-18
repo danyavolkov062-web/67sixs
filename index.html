@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="yellow" data-lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Клан DART — Чилзона</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Задній фон (сакура / закат) -->
+    <div id="bgLayer" class="bg sakura"></div>
+
+    <!-- Шапка -->
+    <header class="launcher-header">
+        <div class="container header-inner">
+            <div class="logo-slot">
+                <img id="clanLogo" src="" alt="Логотип клану DART" onerror="this.style.display='none'; document.getElementById('logoPh').style.display='flex';">
+                <div id="logoPh" class="logo-placeholder">Логотип DART</div>
+            </div>
+            <div class="header-titles">
+                <h1 id="titleMain" data-i18n="header.title">Клан DART</h1>
+                <h2 id="titleSub" data-i18n="header.subtitle">Вітаємо у клані Dart</h2>
+            </div>
+        </div>
+    </header>
+
+    <!-- Центральне скляне вікно (лаунчер) -->
+    <main class="launcher-window">
+        <div class="window-top">
+            <!-- Тема та час -->
+            <div class="top-left">
+                <div class="theme-chip" id="themeChip" data-i18n="launcher.theme">Тема: ЖОВТА</div>
+                <button class="icon-btn" id="openSettings" data-i18n="launcher.settings">⚙️ Налаштування</button>
+            </div>
+            <div class="top-right">
+                <div id="clockDate" class="clock-date">—</div>
+                <button class="icon-btn lang-switch" id="btnLang" data-lang="uk">UA</button>
+            </div>
+        </div>
+
+        <!-- Календар -->
+        <div class="calendar-wrap">
+            <div class="calendar-header">
+                <button class="cal-nav" id="calPrev">‹</button>
+                <span id="calMonth" class="cal-month"></span>
+                <button class="cal-nav" id="calNext">›</button>
+            </div>
+            <div id="calendar" class="calendar"></div>
+        </div>
+
+        <!-- Картки навігації -->
+        <div class="cards-grid">
+            <button class="card" data-target="players" data-i18n="card.players">ігроки</button>
+            <button class="card" data-target="rules" data-i18n="card.rules">правила</button>
+            <button class="card" data-target="chill" data-i18n="card.chill">chill зона</button>
+            <button class="card" data-target="clanrules" data-i18n="card.clanrules">правила клана</button>
+        </div>
+    </main>
+
+    <!-- Модальні вікна розділів -->
+    <div class="modal" id="modalPlayers">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="mPlayersTitle" data-i18n="modal.players">Ігроки клану</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="table-wrap">
+                <table id="membersTable">
+                    <thead>
+                        <tr>
+                            <th data-i18n="col.nick">Нік</th>
+                            <th data-i18n="col.role">Роль</th>
+                            <th data-i18n="col.status">Статус</th>
+                            <th data-i18n="col.notes">Нотатки</th>
+                            <th data-i18n="col.action">Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody id="membersBody"></tbody>
+                </table>
+            </div>
+            <div class="members-toolbar">
+                <button class="btn btn-sm" id="btnAddRow" data-i18n="btn.add">Додати рядок</button>
+                <button class="btn btn-sm" id="btnExport" data-i18n="btn.export">Експорт JSON</button>
+                <button class="btn btn-sm" id="btnImport" data-i18n="btn.import">Імпорт JSON</button>
+                <input type="file" id="fileImport" accept=".json" style="display:none;">
+            </div>
+            <p class="note" data-i18n="note.backend">Примітка: для миттєвої синхронізації правок у всіх учасників потрібен підключений бекенд або база даних.</p>
+        </div>
+    </div>
+
+    <div class="modal" id="modalRules">
+        <div class="modal-content rules-modal">
+            <div class="modal-header">
+                <h3 id="mRulesTitle" data-i18n="modal.rules">Правила сервера Чилзона</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="rules-tabs">
+                <button class="tab-btn active" data-tab="game" data-i18n="tab.game">Правила гри на сервері</button>
+                <button class="tab-btn" data-tab="global" data-i18n="tab.global">Глобальні правила</button>
+            </div>
+            <div class="tab-content active" id="tabGame">
+                <!-- Вставляється JS -->
+            </div>
+            <div class="tab-content" id="tabGlobal">
+                <!-- Вставляється JS -->
+            </div>
+            <div class="rule-note">
+                <p><strong>Примітка:</strong> <span id="reportNote" data-i18n="note.report">Помітили порушення правил? Надішліть /report у грі або створіть тікет.</span></p>
+                <p><a href="https://join.chillzone.space/terms" target="_blank" rel="noopener" class="terms-link" data-i18n="link.terms">Правила та умови (офіційно)</a></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalChill">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="mChillTitle" data-i18n="modal.chill">Chill зона — про сервер</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="chill-desc" id="chillDesc" data-i18n="chill.desc">Ламповий український Minecraft-сервер з дружвою спільнотою, власним голосовим чатом та багатьма режимами гри.</div>
+            <div class="chill-features">
+                <div class="feature"><h4 data-i18n="chill.f1">Суперсили та данжі</h4><p data-i18n="chill.f1d">Унікальні здібності і подземелля для gemeinsої гри.</p></div>
+                <div class="feature"><h4 data-i18n="chill.f2">Анархія та PvP</h4><p data-i18n="chill.f2d">Режими без правил і арени для本当ої битви.</p></div>
+                <div class="feature"><h4 data-i18n="chill.f3">Голосовий чат</h4><p data-i18n="chill.f3d">Спілкуйтеся з тимнадомами без сторонніх програм.</p></div>
+                <div class="feature"><h4 data-i18n="chill.f4">Івенти</h4><p data-i18n="chill.f4d">Регулярні змагання та розіграші для клану.</p></div>
+            </div>
+            <div class="chill-links">
+                <h4 data-i18n="chill.links">Корисні посилання</h4>
+                <a href="#" class="link-card" data-i18n="link.site">Сайт сервера</a>
+                <a href="#" class="link-card" data-i18n="link.discord">Discord</a>
+                <a href="#" class="link-card" data-i18n="link.telegram">Telegram</a>
+                <a href="#" class="link-card" data-i18n="link.shop">Магазин</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalClanRules">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="mClanTitle" data-i18n="modal.clanrules">Правила клану Dart</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <ol class="clan-rules-list" id="clanRulesList"></ol>
+        </div>
+    </div>
+
+    <!-- Панель налаштувань (вихід із модалки або окремо) -->
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-header">
+            <h3 data-i18n="settings.title">Налаштування</h3>
+            <button class="close-settings" id="closeSettings" data-i18n="settings.close">Закрити</button>
+        </div>
+        <div class="settings-body">
+            <div class="settings-group">
+                <label data-i18n="settings.theme">Тема оформлення</label>
+                <div class="presets" id="themePresets">
+                    <button class="preset active" data-preset="yellow" style="--p:#ffd700;--pd:#3d2b00;" data-i18n="preset.yellow">Жовта</button>
+                    <button class="preset" data-preset="basalt" style="--p:#2f2f2f;--pd:#1a1a1a;" data-i18n="preset.basalt">Темна-базальтова</button>
+                    <button class="preset" data-preset="purple" style="--p:#8b5cf6;--pd:#2d1b4d;" data-i18n="preset.purple">Фіолетово-чорна</button>
+                    <button class="preset" data-preset="orange" style="--p:#ff7a00;--pd:#c25a00;" data-i18n="preset.orange">Оранжево-базальтова</button>
+                </div>
+            </div>
+            <div class="settings-group">
+                <label data-i18n="settings.accent">Основний колір акценту</label>
+                <input type="color" id="colorAccent" value="#ffd700">
+            </div>
+            <div class="settings-group">
+                <label data-i18n="settings.bg">Контрастний фон</label>
+                <input type="color" id="colorBg" value="#0f0f0f">
+            </div>
+            <div class="settings-group settings-bg">
+                <label data-i18n="settings.bgImage">Фон сторінки</label>
+                <div class="bg-options">
+                    <button class="bg-opt active" data-bg="sakura" data-i18n="bg.sakura">Сакура (Minecraft)</button>
+                    <button class="bg-opt" data-bg="sunset" data-i18n="bg.sunset">Теплий закат</button>
+                </div>
+            </div>
+            <div class="settings-group">
+                <label data-i18n="settings.lang">Мова інтерфейсу</label>
+                <div class="lang-toggle">
+                    <button class="lang-btn active" data-lang="uk">Українська</button>
+                    <button class="lang-btn" data-lang="en">English</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Нижній статус-бар -->
+    <footer class="status-bar">
+        <div class="container status-inner">
+            <div class="status-actions">
+                <button class="status-btn" id="footerSettings" data-i18n="status.settings">Налаштування</button>
+                <button class="status-btn lang-switch" id="footerLang" data-lang="uk" data-i18n="status.langUA">Мова: UA</button>
+                <button class="status-btn" id="footerHelp" data-i18n="status.help">Допомога</button>
+            </div>
+            <div class="status-indicators">
+                <span class="indicator" id="indOnline" data-i18n="status.online">Онлайн: —</span>
+                <span class="indicator" id="indServer" data-i18n="status.server">Сервер: —</span>
+                <span class="indicator" id="indVersion" data-i18n="status.version">Версія: —</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
